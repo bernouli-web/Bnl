@@ -1,12 +1,18 @@
 {
-  "name": "websocket-server",
+  "name": "gen_project",
   "version": "1.0.0",
-  "description": "Serveur WebSocket pour Render",
-  "main": "server.js",
+  "description": "Serveur gen pour Render",
+  "main": "index.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node index.js"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "mysql-server": "^1.0.5",
+    "mysql2": "^3.23.1",
   }
 }
