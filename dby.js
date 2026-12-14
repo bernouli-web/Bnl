@@ -8,7 +8,11 @@ const pool = mysql.createPool({
     user: process.env.UTIL,
     password: process.env.PASSWORD,
     database : process.env.DATABASE,
-    connectionLimit : 10
+    connectionLimit : 10,
+    ssl: {
+    minVersion: 'TLSv1.2',
+    rejectUnauthorized: true
+  }
 });
 console.log("successfully connected to gendb");
 

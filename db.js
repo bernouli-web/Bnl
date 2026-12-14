@@ -5,7 +5,11 @@ const pool = mysql.createPool({
     host: process.env.HOST,
     user: process.env.UTIL,
     password: process.env.PASSWORD,
-    connectionLimit : 10
+    connectionLimit : 10,
+    ssl: {
+    minVersion: 'TLSv1.2',
+    rejectUnauthorized: true
+  }
 });
 
 module.exports = pool;
