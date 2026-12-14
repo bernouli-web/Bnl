@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Admin</title>
+    
+</head>
+<body style="background-image: linear-gradient(to left, rgb(169, 169, 79), rgb(53, 158, 187));">
+        <h1 style="text-align: center;"> Créer un compte Administrateur</h1>
+        <h4 style="color : red;text-align: center; font-size: 1.2em;" id="msg"><h4>
+    <div style="display: flex; justify-content: center;">
+        <div style="width:30em;background-color: blueviolet;margin: 2em;padding : 2em; border-radius: 10px;">
+        <form action="" method="POST" id="form">
+            Nom : <input type="text" name="nom" required id="nom"></p>
+            Postnom : <input type="text" name="postnom" required id="postnom"></p>
+            Prenom : <input type="text" name="prenom" required id="prenom"></p>
+            Date de naissance : <input type="date" required name="date" id="date"></p>
+            Lieu de naissance : <input type="text" required name="lieu" id="lieu"></p>
+            Sexe : <select name="sexe" id="sexe" required>
+                <option disabled selected>Aucun</option>
+                <option value="M">Masculin</option>
+                <option value="F">Féminin</option>
+            </select></p>
+            Telephone : <input type="number" name="number" required id="number"></p>
+            Mot de passe : <input type="password" name="password" required id="mdp"></p>
+            Mail : <input type="email" name="mail" required id="mail"></p>
+            Bibliographie : </p><textarea type="bibl" name="bibl" id="bibl" placeholder="Vous pouvez ignorer ce champ et la modifier plus tard" rows="10" cols="50"></textarea></p>
+            <div style="display: flex; justify-content: center;">
+            <input style="background:blue;font-size: 1.7em;border-radius: 5px;margin-top : 3rem;" type="submit" name="submit" id="submit" value="Soumettre"/>
+      </div>
+        </form>
+        </div>
+    </div>
+       <div style="margin-top: 2em;">
+     <i style="font-size: 1.6rem;"><a href="/public/confirm.html">Je possède un compte admin !!</i>
+        </div></div>
+
+<script>
+    const msg = document.getElementById("msg");
+
+    const form = document.getElementById("form");
+
+    if(localStorage.getItem("isconn") != null){
+        ver(localStorage.getItem("isconn"));
+    }
+    form.onsubmit = async (e) => {
+        e.preventDefault();
+        try{
+        const nom = document.getElementById("nom").value;
+        const postnom = document.getElementById("postnom").value;
+        const prenom = document.getElementById("prenom").value;
+        const sexe = document.getElementById("sexe").value;
+        const date = document.getElementById("date").value;
+        const lieu = document.getElementById("lieu").value;
+        const number = document.getElementById("number").value;
+        const gmail = document.getElementById("mail").value;
+        const pass = document.getElementById("mdp").value;
+        const bibliographie = document.getElementById("bibl").value;
+
+        const jsondata = {
+            nom : nom,
+            postnom : postnom,
+            prenom : prenom,
+            sexe : sexe,
+            date : date,
+            lieu : lieu,
+            number : number,
+            pass : pass,
+            gmail : gmail,
+            bibliographie : bibliographie
+        };
+        const send = await fetch("/dataconn", {
+            method : "POST",
+            headers : {
+                "Content-Type":"application/json"
+            },
+            body : JSON.stringify(jsondata)
+        });
+        const rep = await send.json();
+        if(rep.message == "OK"){
+            localStorage.setItem("isconn",gmail);
+            alert("Demande soumis, veuillez patienter l'approbation de l'administrateur principle")
+            window.location.href = "/public/confirm.html";
+        }
+        else{
+            alert("Impossible de s'enregistrer comme administrateur !!");
+        }
+    }
+    catch(e){
+        alert(e);
+    }
+    }
+
+    async function ver(mail){
+        const r = await fetch(`/isconn?isconn=${mail}`);
+        const j = await r.json();
+        msg.innerText = j.message;
+    }
+</script>
+    </body>
+</html>

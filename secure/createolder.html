@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create User</title>
+    <style>
+        #form input {
+            font-size: 1.3rem;
+        }
+         #form select {
+            font-size: 1.3rem;
+            background-color: blue;
+            color : white;
+        }
+    </style>
+</head>
+<body style="background-image: rgb(246, 248, 249);">
+        <h1 style="text-align: center;">Créer une lignée ou membre d'une lignée</h1>
+        <h4 style="color : red;text-align: center; font-size: 1.2em;" id="msg"><h4>
+    <div style="display: flex; justify-content: center;" id="body">
+        <div id="lform" style="width:30em;display: block;background-color: rgb(72, 74, 177);margin: 2em;padding : 2em; border-radius: 10px;">
+        <form action="" method="POST" id="form" style="font-size: 1.3rem;">
+            Nom : <input type="text" name="nom" required id="nom"></p>
+            Postnom : <input type="text" name="postnom" required id="postnom"></p>
+            Prenom : <input type="text" name="prenom" required id="prenom"></p>
+            Date de naissance : <input type="date" required name="date" id="date"></p>
+            Lieu de naissance : <input type="text" required name="lieu" id="lieu"></p>
+            Sexe : <select name="sexe" id="sexe" required>
+                <option disabled selected>Aucun</option>
+                <option value="M">Masculin</option>
+                <option value="F">Féminin</option>
+            </select></p>
+            Profession : <input type="text" name="profession" required id="profession"/></p>
+            Identifier comme : <select name="type" id="type" required>
+                <option disabled selected>Aucun</option>
+                <option value="L">Lignée</option>
+                <option value="ML">Membre d'une lignée</option>
+                <option value="FM">Femme d'un membre</option>
+            </select></p>
+            <div id="ligneee" style="display: none;">
+            Lignée : <select name="ligne" id="ligne" required>
+            <option disabled selected>Aucun</option>
+            </select>
+        </div></p>
+        <div id="wifezone" style="display: none;">
+            Femme de/d': <select name="wife" id="wife" required>
+            <option disabled selected>Aucun</option>
+            </select></p>
+        </div>
+            <div id="parents" style="display: none;">
+            Fils de : <select name="pere" required id="pere">
+            <option disabled selected>Aucun</option>
+            </select></p>
+            Et de : <select name="mere" id="mere" required>
+            <option disabled selected>Aucun</option>
+            </select></p>
+            </div>
+            Telephone : <input type="number" name="number" required id="number"></p>
+            Mot de passe : <input type="password" name="password" required id="mdp"></p>
+            Mail : <input type="email" name="mail" required id="mail"></p>
+            Bibliographie : </p><textarea type="bibl" style="font-size: 1.2em;font-family :'Times New Roman', Times, serif" name="bibl" id="bibl" placeholder="Vous pouvez ignorer ce champ et la modifier plus tard" rows="10" cols="40"></textarea></p>
+            <div style="display: flex; justify-content: center;">
+            <input style="background:blue;font-size: 1.7em;border-radius: 5px;margin-top : 3rem;" type="submit" name="submit" id="submit" value="Soumettre"/>
+      </div>
+        </form>
+        </div>
+    </div>
+       <div style="margin-top: 2em;">
+     <i style="font-size: 1.6rem;"><a href="./home.html">Retourner ...</i>
+        </div></div>
+
+<script>
+    const msg = document.getElementById("msg");
+    const type = document.getElementById("type");
+
+    const form = document.getElementById("form");
+    const parents = document.getElementById("parents");
+    const ligne = document.getElementById("ligne");
+
+    const wifezone = document.getElementById("wifezone");
+    type.onchange = async() => {
+        const ligneee = document.getElementById("ligneee");
+        ligneee.style.display = "none";
+        parents.style.display = "none";
+        wifezone.style.display = "none";
+        if(type.value == "ML"){
+            ligne.disabled = false;
+            ligneee.style.display = "block";
+            ligne.innerText = null;
+            const defopt0 = document.createElement("option");
+                    defopt0.disabled = true;
+                    defopt0.selected = true;
+                    defopt0.innerText = "Aucun";
+                ligne.appendChild(defopt0);
+            const getligne = await fetch(`/selected?name=mydescs&mail=${sessionStorage.getItem("admin")}`,{
+                method : "POST"});
+            const jsonligne = await getligne.json();
+            if(jsonligne.rows != null && jsonligne.rows.length > 0){
+                for(const d of jsonligne.rows){
+                    const opt1 = document.createElement("option");
+                    opt1.value = d.email;
+                    opt1.innerText = d.nom;
+                    ligne.appendChild(opt1);
+                }
+                parents.style.display = "block";
+                const pere = document.getElementById("pere");
+                const mere = document.getElementById("mere");
+                pere.innerText = null;
+                mere.innerText = null;
+                ligne.onchange = async (e) => {
+                    const mailline = e.target.value;
+                    const defopt = document.createElement("option");
+                    defopt.disabled = true;
+                    defopt.selected = true;
+                    defopt.innerText = "Aucun";
+                    pere.appendChild(defopt);
+                    ligne.disabled = true;
+                    
+                    //peres
+            const typval = document.getElementById("type").value;
+            if(typval != null && typval.length > 0){
+                const r = await fetch(`/selected?name=ucsc&mail=${sessionStorage.getItem("admin")}&lignee=${mailline}&s=M&typ=${typval}&mari`,{
+                method : "POST"});
+            const json = await r.json();
+            if(json.rows != null && json.rows.length > 0){
+                for(const d of json.rows){
+                    const opt1 = document.createElement("option");
+                    opt1.value = d.email;
+                    opt1.innerText = d.nom+" "+d.postnom+" "+d.prenom;
+                    pere.appendChild(opt1);
+                }
+            }
+            pere.onchange = async (e) => {
+                 //meres
+            pere.disabled = true;
+            const r1 = await fetch(`/selected?name=ucsc&mail=${sessionStorage.getItem("admin")}&lignee=${mailline}&s=F&typ=${typval}&mari=${e.target.value}`,{
+                method : "POST"});
+            const json1 = await r1.json();
+            if(json1.rows != null && json1.rows.length > 0){
+                mere.appendChild(defopt.cloneNode(true));
+                for(const d of json1.rows){
+                    const opt2 = document.createElement("option");
+                    opt2.value = d.email;
+                    opt2.innerText = d.nom+" "+d.postnom+" "+d.prenom;;
+                    mere.appendChild(opt2);
+                }
+            }
+            }
+        }
+        else{
+        alert("vous devez d'abord spécifier le type de la personne");
+        window.location.reload();
+        }
+                }
+            }
+        else{
+            parents.style.display = "none";
+            ligneee.style.display = "none";
+            alert("Vous devez créer une lignée avant de créer un membre d'une lignée !!");
+            window.location.reload();
+        }
+    }
+    else if(type.value == "FM"){
+        try{
+            ligne.innerText = null;
+            ligneee.disabled = false;
+           ligneee.style.display = "block";
+            const wife = document.getElementById("wife");
+            wife.innerText = null;
+            const defopt0 = document.createElement("option");
+                    defopt0.disabled = true;
+                    defopt0.selected = true;
+                    defopt0.innerText = "Aucun";
+                ligne.appendChild(defopt0);
+            const getligne = await fetch(`/selected?name=mydescs&mail=${sessionStorage.getItem("admin")}`,{
+                method : "POST"});
+            const jsonligne = await getligne.json();
+            if(jsonligne.rows != null && jsonligne.rows.length > 0){
+                for(const d of jsonligne.rows){
+                    const opt1 = document.createElement("option");
+                    opt1.value = d.email;
+                    opt1.innerText = d.nom;
+                    ligne.appendChild(opt1);
+                }
+                ligne.onchange = async (e) => {
+                    wife.innerText = null;
+                    wifezone.style.display = "block";
+                    const li = e.target.value;
+                    const q = await fetch(`/selected?name=ucsc&mail=${sessionStorage.getItem("admin")}&lignee=${li}&s=M&typ=ML&mari`,{
+                method : "POST"});
+                //    const q = await fetch(`/selected?name=ucsc&mail=${sessionStorage.getItem("admin")}&lignee=${li}&s=M&for=FM`, {
+                  //      method : "POST"});
+                        const jsonli = await q.json();
+            if(jsonli.rows != null && jsonli.rows.length > 0){
+                for(const d of jsonli.rows){
+                    const opt1 = document.createElement("option");
+                    opt1.value = d.email;
+                    opt1.innerText = d.nom+" "+d.postnom+" "+d.prenom;
+                    wife.appendChild(opt1);
+                }
+            }
+                }
+            }  
+            }
+catch(r){
+    alert(r);
+}
+    }
+
+    }
+    form.onsubmit = async (e) => {
+        e.preventDefault();
+        try{
+        const nom = document.getElementById("nom").value;
+        const postnom = document.getElementById("postnom").value;
+        const prenom = document.getElementById("prenom").value;
+        const date = document.getElementById("date").value;
+        const lieu = document.getElementById("lieu").value;
+        const sexe = document.getElementById("sexe").value;
+        const profession = document.getElementById("profession").value;
+        const typ = document.getElementById("type").value;
+        const number = document.getElementById("number").value;
+        const gmail = document.getElementById("mail").value;
+        const pass = document.getElementById("mdp").value;
+        const bibl = document.getElementById("bibl").value;
+
+        const jsondata = {
+            nom : nom,
+            postnom : postnom,
+            prenom : prenom,
+            date : date,
+            lieu : lieu,
+            sexe : sexe,
+            profession : profession,
+            typ : typ,
+            whatsapp : number,
+            pass : pass,
+            lignee : gmail,
+            email : gmail,
+            adminmail : sessionStorage.getItem("admin"),
+            bibliographie : bibl
+        };
+        if(typ.length > 0 && nom.length > 0 && postnom.length > 0 && prenom.length > 0 && date.length > 0 && lieu.length > 0 && sexe.length > 0 && number.length > 0 && gmail.length > 0 && pass.length > 0){
+        if(typ == "ML"){
+            const pere = document.getElementById("pere").value;
+            const mere = document.getElementById("mere").value;
+            const ligne = document.getElementById("ligne").value;
+
+            if(pere.length > 0 && mere.length > 0){
+                jsondata.pere = pere;
+                jsondata.mere = mere;
+                jsondata.lignee = ligne;
+            }
+            else{
+                alert("Veuillez selectionner le père et la mère !!");
+                return;
+            }
+        }
+        else if(typ == "FM"){
+            const mari = document.getElementById("wife").value;
+            const ligne = document.getElementById("ligne").value;
+
+            if(mari.length > 0 && ligne.length > 0){
+                jsondata.marimail = mari;
+                jsondata.lignee = ligne;
+            }
+            else{
+                alert("Veuillez selectionner le père et la mère !!");
+                return;
+            }
+        }
+
+        const send = await fetch(`/selected?name=newdesc&mail=${sessionStorage.getItem("admin")}`, {
+            method : "POST",
+            headers : {
+                "Content-Type":"application/json"
+            },
+            body : JSON.stringify(jsondata)
+        });
+        const rep = await send.json();
+        if(rep.status == "OK"){
+            alert("Membre "+nom+" crée avec succès !!");
+            window.location.href = "./home.html";
+        }
+        else{
+            alert(rep.message);
+        }
+    }
+    else{
+        alert("Veuillez remplir tous les champs obligatoires !!");
+        return;
+    }
+    }
+        catch(e){
+            alert(e);
+        }
+    }
+
+</script>
+    </body>
+</html>

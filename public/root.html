@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>root</title>
+</head>
+<body style="background-color: #444;">
+    <h1 style="text-align: center;">Administration principale</h1>
+    <div style="display: flex; justify-content:center;"> 
+   <div style="padding : 1em;background-image: linear-gradient(to top right, rgb(185, 220, 27),rgb(23, 26, 8));">
+    <form action="" id="form" style="display : flex; justify-content:center; flex-direction: column; margin: 0.3rem; padding: 0.3rem;">
+            <input type="password" id="inp" style="font-size: 1.3rem;margin-bottom: 5%;padding: 0.5em;border-radius: 5px;"></input></p>
+            <input type="submit" style="background-color: green;font-size: 1.5em;width: 30vw;" value="submit">
+    </form>
+    </div>
+    </div>
+
+    <script>
+try{
+        const f = document.getElementById('form');
+        f.onsubmit = async(e) => {
+            e.preventDefault();
+        const v = document.getElementById('inp').value;
+        if(v.length > 0){
+            const r = await fetch(`/rootconn`,{
+                method : "POST",
+                headers : {
+                    "Content-Type" : "application/json"
+                },
+                body : JSON.stringify({p : v})
+            })
+            const re = await r.json();
+            if(re.status == "OK"){
+                window.location.href = re.page;
+                return;
+            }
+            else{
+                alert("Incorrect password");
+            }
+        }
+        }
+    }
+        catch(e){
+            alert(e);
+        }
+    </script>
+</body>
+</html>

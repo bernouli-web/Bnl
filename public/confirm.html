@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body style="background-image: linear-gradient(to left, rgb(169, 169, 79), rgb(53, 158, 187));">
+    <h1 id="msg" style="text-align:center">Authentifiez vous !!!</h1><p/>
+    <div style="display: flex; justify-content:center;"> 
+   <div style="padding : 1em;background-image: linear-gradient(to top right, rgb(231, 77, 187),rgb(215, 237, 23));">
+    <form action="" id="form" style="display : flex; justify-content:center; flex-direction: column; margin: 0.3rem; padding: 0.3rem;">
+        <input type="email" placeholder="votre adresse gmail" id="mail" required style="font-size: 1.3rem;margin-bottom: 5%;padding: 0.5em;border-radius: 5px;"></input></p>
+            <input type="password" placeholder="Votre mot de passe" id="inp" style="font-size: 1.3rem;margin-bottom: 5%;padding: 0.5em;border-radius: 5px;"></input></p>
+            <input type="submit" style="background-color: green;font-size: 1.5em;width: 30vw;" value="submit">
+    </form>
+    </div></p>
+    </div>
+    <div style="margin-top: 2em;">
+     <i style="font-size: 1.6rem;"><a href="./newcompte.html">Créer un compte administrateur !!</i>
+        </div>
+</body>
+<script>
+    const msg = document.getElementById("msg");
+    const zone = document.getElementById("inp");
+    const form = document.getElementById("form");
+    const mail = document.getElementById("mail");
+    auth();
+
+function auth(){
+    form.onsubmit = async(e) => {
+        try{
+        e.preventDefault();
+    const getpass = zone.value;
+    const mval = mail.value;
+    if((getpass.length > 0) && (mval.length > 0)){
+    const r = await fetch(`/login`,{
+        method : "POST",
+        headers : {
+            "Content-Type" : "application/json"
+        },
+        body : JSON.stringify({password : getpass, mail : mval})
+    });
+    const ans = await r.json();
+    if(ans.url == null){
+        alert(ans.message);
+        return;
+    }
+    sessionStorage.setItem("admin",ans.mail)
+    window.location.href = ans.url;
+    }
+    }
+    catch(e){
+        alert(e);
+    }
+}
+    }
+</script>
+</html>

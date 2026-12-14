@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>root</title>
+</head>
+<body>
+    <div id="tete" style="background-color: blueviolet;padding-bottom: 1rem;">
+    <h1 style="text-align: center;">Administration principale</h1>
+        <h3 id="admin" style="font-size: 1.9em;text-align: center;"></h3>
+        <select name="select" id="select" style="font-size: 1.2em;cursor:pointer;background-color: aqua; padding: 0.6rem;margin: 0.1em;">
+            <option value="" disabled selected>Options générales</option>
+            <option value="ondemande">Demandes en attente</option>
+            <option value="admins">Administrateurs</option>
+        </select>
+    </div>
+    <div id="msg" style="font-size: 1.3em;"></div >
+    <div id="body">
+
+    </div>
+    <script>
+        const selection = document.getElementById("select");
+        const msg = document.getElementById("msg");
+        const interface = document.getElementById("body");
+
+        selection.onchange = async(event) => {
+            interface.innerText = null;
+            const option = event.target.value;
+            try{
+                const r = await fetch(`/selectedr?name=${option}`);
+                 if(option == "ondemande"){
+            // attentes
+            const json = await r.json();
+            if(json.length > 0){
+            msg.innerText = json.length+" personne(s) en attente d'approbation !!"
+
+            for(const d of json){
+                const zone = document.createElement("div");
+                zone.setAttribute("style","margin:2rem;background:aqua;border-radius:10px;padding:1.5em;width:50vw");
+                for(const [c,v] of Object.entries(d)){
+                    const text = document.createElement("div");
+                    text.style.fontSize = "1.5em";
+                    text.style.padding = "0.2em"
+                    text.innerText = c +" : "+v;
+                    zone.appendChild(text);
+                }
+                interface.appendChild(zone);
+                const btn = document.createElement("button");
+                btn.innerText = "Approuver la demande";
+                btn.setAttribute("style","padding:0.3em;border-radius:5px;background:green");
+                btn.onclick = async() => {
+                    const dat = await approuvation(d.email,0,"appr");
+                    const v = JSON.parse(dat);
+                    if(v.id == "OK"){
+                        v.status = "appr";
+                    const ir = await fetch(`/adminappr`,{
+                        method : "POST",
+                        headers : {
+                            "Content-Type":"application/json"
+                        },
+                        body : dat
+                    });
+                    const rr = await ir.json();
+                    if(rr.status == "OK"){
+                        alert("admin approuvé avec succès !!");
+                    }
+                    else{
+                        alert("erreur");
+                    }
+                }
+                else{
+                    alert("Impossible d'approuver l'administrateur : "+v.message);
+                }
+                }
+                zone.appendChild(btn);
+
+                const btn2 = document.createElement("button");
+                btn2.innerText = "Désapprouver la demande";
+                btn2.setAttribute("style","padding:0.3em;border-radius:5px;background:red");
+                btn2.onclick = async() => {
+                    if(confirm("Voulez vous vraiment désapprouver la demande d'administration pour "+d.email)){
+                        const ir = await fetch(`/adminappr`,{
+                        method : "POST",
+                        headers : {
+                            "Content-Type":"application/json"
+                        },
+                        body : JSON.stringify({id : "OK",mail : d.email,nd : null})
+                    });
+                    const rr = await ir.json();
+                    if(rr.status == "OK"){
+                        alert("admin desapprouvé avec succès !!");
+                    }
+                    else{
+                        alert("erreur");
+                    }
+                    }   
+                }
+                zone.appendChild(btn2);
+            }
+        }
+        else{
+            msg.innerText = "Aucune demande pour le moment !!";
+        }
+        }
+        else if(option == "admins"){
+            const json = await r.json();
+            if(json.length > 0){
+            msg.innerText = "Liste des administrateurs : "+json.length;
+
+            for(const d of json){
+                const zone = document.createElement("div");
+                zone.setAttribute("style","margin:2rem;background:aqua;border-radius:10px;padding:1.5em;width:50vw");
+                for(const [c,v] of Object.entries(d)){
+                    if((c != "id") && (c != "adminmail") && (c != "usertype") && (c != "pass") && c != "lignee"){
+                    const text = document.createElement("div");
+                    text.style.fontSize = "1.5em";
+                    text.style.padding = "0.2em"
+                    if(c == "authorization"){
+                        text.innerText = `Descendance : ${v.dd}/${v.nd}`;
+                        text.style.cursor = "pointer";
+                        text.onmouseenter = () => {
+                            text.style.filter = "drop-shadow(10px, 10px, 10px, black)";
+                            text.style.border = "2px solid black";
+                        }
+                        text.onmouseleave = () => {
+                            text.style.filter = "drop-shadow(10, 10, 10, black)";
+                            text.style.border = "0px";
+                        }
+                        text.onclick = async () => {
+                            const result = await approuvation(d.email,v.dd,"mod");
+                            const vi = JSON.parse(result);
+                            if(!vi){
+                                alert("impossible de parser json");
+                                return;
+                            }
+                    if(vi.id == "OK"){
+                        vi.status = "mod";
+                    const ir = await fetch(`/adminappr`,{
+                        method : "POST",
+                        headers : {
+                            "Content-Type":"application/json"
+                        },
+                        body : JSON.stringify(vi)
+                    });
+                    const rr = await ir.json();
+                    if(rr.status == "OK"){
+                        alert("Nombre de descendance mis à jour avec succès");
+                    }
+                    else{
+                        alert("erreur");
+                    }
+                        }
+                    }
+                }
+                    else{
+                        text.innerText = c +" : "+v;
+                    }
+                    zone.appendChild(text);
+                    }
+                }
+                interface.appendChild(zone);
+        }
+    }
+    else{
+        msg.innerText = "Aucun administrateur présent";
+    }
+}
+            }
+            catch(e){
+                alert(e);
+            }
+        }
+    function approuvation(mail,ddisp,id){
+        interface.innerText = null;
+        return new Promise((resolve, reject) => {
+            const zp = document.createElement("div");
+            zp.setAttribute("style","display:flex;justify-content:center");
+            const z = document.createElement("div");
+            z.setAttribute("style","background : #333;padding : 2em;border-radius : 10px;filter : drop-shadow(10 10 10 black)");
+            const zf = document.createElement("div");
+            zf.setAttribute("style","display : flex;justify-content:center;flex-direction:column");
+            const desnumb = document.createElement("input");
+            desnumb.setAttribute("style","font-size: 1em");
+            desnumb.setAttribute('placeholder',"Nombre de descendance");
+            desnumb.type = "number";
+            desnumb.min = Number(ddisp) + 1;
+
+            const btnsub = document.createElement("button");
+            btnsub.setAttribute("style","font-size:1.4em;background : green;padding : 0.5remcursor:pointer;margin:1rem")
+            btnsub.innerText = "Valider l'administrateur";
+            btnsub.onclick = () => {
+                if(desnumb.value.length > 0){
+                const data = {
+                    id : "OK",
+                    nd : desnumb.value,
+                    dd : ddisp,
+                    mail : mail
+                }
+                resolve(JSON.stringify(data));
+                interface.innerText = null;
+            }
+            else{
+                resolve(JSON.stringify({id : "ECHEC",message : "Données incomplet"}));
+            }
+        }
+            const zm = document.createElement("div");
+            zm.setAttribute("style","display : flex;justify-content:center;flex-direction:column;margin : 2rem;font-size : 1.4em;color : white");
+            z.appendChild(zm);
+            if(id == "mod"){
+            zm.innerText = "NB : vous pouvez augmenter le nombre de lignée uniquement à partir des lignées déjà crées par l'administrateur";
+            }
+            else if(id == "appr"){
+                zm.innerText = "Identifier le nombre des lignées pour l'administrateur. vous pouvez mettre cela à zéro si vous ne voulez pas lui attribuer la lignée";
+            }
+            interface.appendChild(zp);
+            zp.appendChild(z);
+            z.appendChild(zf)
+            zf.appendChild(desnumb);
+            zf.appendChild(btnsub);
+        })
+    }
+  </script>
+</body>
+</html>

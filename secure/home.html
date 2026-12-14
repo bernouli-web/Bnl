@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Héritage Family - Généalogie</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-alt: #edf3ff;
+      --primary: #2d5bd0;
+      --primary-dark: #1d3f92;
+      --secondary: #7c5cff;
+      --teal: #1fa7a1;
+      --gold: #f3bb5c;
+      --danger: #e45d5d;
+      --success: #2eae74;
+      --text: #1f2a37;
+      --muted: #6b7785;
+      --line: #dde5f1;
+      --shadow: 0 16px 40px rgba(27, 44, 77, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
+      color: var(--text);
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(20, 39, 83, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 8px 20px rgba(11, 19, 35, 0.18);
+      margin-bottom: 2em;
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: white;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #8ab4ff, #536dff);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      box-shadow: inset 0 2px 8px rgba(255,255,255,0.2);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: rgba(255,255,255,0.85);
+      font-size: 0.95rem;
+      flex-wrap: wrap;
+    }
+
+    .nav a {
+      padding: 8px 12px;
+      border-radius: 10px;
+      transition: 0.25s ease;
+    }
+
+    .nav a:hover { background: rgba(255,255,255,0.08); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      box-shadow: 0 10px 18px rgba(70, 90, 210, 0.28);
+    }
+
+    .btn-secondary {
+      background: #ecf1ff;
+      color: var(--primary-dark);
+    }
+
+    .page-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 32px 24px 60px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #f0f6ff 0%, #eef1ff 100%);
+      border: 1px solid rgba(87, 110, 170, 0.12);
+      border-radius: 28px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(45, 91, 208, 0.08);
+      border: 1px solid rgba(45, 91, 208, 0.14);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 8px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2.3rem, 4vw, 4rem);
+      line-height: 1.08;
+      letter-spacing: -0.06em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.04rem;
+      max-width: 60ch;
+      line-height: 1.7;
+    }
+
+    .quick-search {
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px;
+      width: min(100%, 700px);
+    }
+
+    .quick-search input {
+      flex: 1;
+      min-width: 180px;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 1rem;
+      padding: 12px 14px;
+      color: var(--text);
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #17386d 0%, #2d5bd0 55%, #5f67ff 100%);
+      color: white;
+      padding: 24px;
+      border-radius: 26px;
+      box-shadow: 0 18px 42px rgba(64, 82, 146, 0.28);
+      min-height: 290px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before,
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+    }
+
+    .hero-card::before {
+      width: 200px;
+      height: 200px;
+      right: -40px;
+      top: -40px;
+    }
+
+    .hero-card::after {
+      width: 180px;
+      height: 180px;
+      left: -25px;
+      bottom: -30px;
+    }
+
+    .mini-legend {
+      position: absolute;
+      inset: 0;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mini-legend > div:first-child {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      opacity: 0.84;
+    }
+
+    .family-ring {
+      display: grid;
+      place-items: center;
+      flex: 1;
+    }
+
+    .ring {
+      width: 184px;
+      height: 184px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.34);
+      position: relative;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 60%, transparent 100%);
+    }
+
+    .ring::before,
+    .ring::after {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255,255,255,0.38);
+    }
+
+    .ring::after {
+      inset: 42px;
+      border-style: solid;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .ring-center {
+      display: grid;
+      place-items: center;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      font-size: 2rem;
+      font-weight: 700;
+      z-index: 1;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: 0 8px 20px rgba(16, 28, 54, 0.04);
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .stat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: white;
+    }
+
+    .icon-blue { background: linear-gradient(135deg, #4d79ff, #6f95ff); }
+    .icon-gold { background: linear-gradient(135deg, #f7be5e, #da9d3e); }
+    .icon-green { background: linear-gradient(135deg, #24b69d, #45d3b8); }
+    .icon-purple { background: linear-gradient(135deg, #7468ff, #8a64ff); }
+
+    .stat-value {
+      font-size: clamp(1.8rem, 2vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin: 0;
+    }
+
+    .stat-trend {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(17, 25, 48, 0.05);
+      padding: 22px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(45, 91, 208, 0.08);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .tree-wrap {
+      background: linear-gradient(180deg, #f7f9ff 0%, #eef5ff 100%);
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      padding: 20px;
+    }
+
+    .tree {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-top: 10px;
+    }
+
+    .gen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+    }
+
+    .gen::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 2px;
+      background: var(--line);
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .person {
+      width: 180px;
+      border-radius: 18px;
+      background: white;
+      border: 1px solid var(--line);
+      padding: 14px 12px;
+      box-shadow: 0 10px 20px rgba(17, 25, 48, 0.04);
+      text-align: center;
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      background: linear-gradient(135deg, var(--primary), #6cc7ff);
+    }
+
+    .person h4 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+    }
+
+    .person small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(106, 144, 255, 0.1);
+      color: var(--primary); 
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .profile-summary {
+      display: grid;
+      gap: 16px;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(135deg, #edf4ff, #eef8f5);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .profile-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: white;
+      background: linear-gradient(135deg, #1b3b6f, #2d5bd0);
+      font-size: 1.5rem;
+    }
+
+    .profile-header h3 {
+      margin: 0 0 5px;
+      font-size: 1.5rem;
+    }
+
+    .profile-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .info-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .info-item {
+      background: #f8faff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .info-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.74rem;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .info-item strong {
+      font-size: 0.98rem;
+    }
+
+    .bio {
+      margin-top: 8px;
+      padding: 16px 18px;
+      border-left: 4px solid var(--primary);
+      background: #f8faff;
+      border-radius: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .source-list,
+    .timeline-list,
+    .assets-grid,
+    .team-list,
+    .stats-list,
+    .option-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .source-item,
+    .timeline-item,
+    .team-item,
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fafcfe;
+    }
+
+    .source-icon,
+    .timeline-dot,
+    .team-icon,
+    .option-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .source-icon { background: linear-gradient(135deg, #3f8efc, #58b2ff); }
+    .timeline-dot { background: linear-gradient(135deg, #2dc7a3, #59d7bf); }
+    .team-icon { background: linear-gradient(135deg, #7a5cff, #9d8cff); }
+    .option-icon { background: linear-gradient(135deg, #f0a65b, #f7c77d); }
+
+    .source-item h4,
+    .timeline-item h4,
+    .team-item h4,
+    .option-item h4 {
+      margin: 0 0 4px;
+      font-size: 0.99rem;
+    }
+
+    .source-item p,
+    .timeline-item p,
+    .team-item p,
+    .option-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-left: 16px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, rgba(45, 91, 208, 0.16), rgba(45, 91, 208, 0.02));
+    }
+
+    .map-box {
+      height: 270px;
+      border-radius: 18px;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(18,31,58,0.06), rgba(18,31,58,0.06)),
+        radial-gradient(circle at 20% 30%, rgba(45,91,208,0.2), transparent 30%),
+        radial-gradient(circle at 72% 52%, rgba(31,167,161,0.24), transparent 20%),
+        linear-gradient(135deg, #edf5ff, #eefbf8);
+      border: 1px solid var(--line);
+      position: relative;
+    }
+
+    .map-box::before {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      border-radius: 20px;
+      border: 2px solid rgba(29, 63, 146, 0.14);
+      background-image:
+        linear-gradient(rgba(29,63,146,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(29,63,146,0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .location-pin {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 8px rgba(45, 91, 208, 0.12);
+      animation: pulse 2.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      70% { transform: scale(1.3); opacity: 0.7; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .pin-1 { top: 46%; left: 32%; }
+    .pin-2 { top: 58%; right: 28%; }
+    .pin-3 { top: 30%; left: 62%; }
+
+    .assets-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .asset {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffffff, #f5f9ff);
+    }
+
+    .asset-thumb {
+      height: 110px;
+      background: linear-gradient(135deg, #dfeaff, #dff6f2);
+      position: relative;
+    }
+
+    .asset-thumb::before {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(45,91,208,0.18), rgba(31,167,161,0.14));
+    }
+
+    .asset-body {
+      padding: 12px;
+    }
+
+    .asset-body strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.94rem;
+    }
+
+    .asset-body span {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .team-item {
+      align-items: center;
+    }
+
+    .team-photo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #dfeaff, #9fc5ff);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .stats-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mini-stat {
+      background: #f8faff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-size: 1.4rem;
+      margin-top: 6px;
+      letter-spacing: -0.04em;
+    }
+
+    .mini-stat span {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .management-panel {
+      margin-top: 24px;
+    }
+
+    .option-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 18px;
+    }
+
+    .option-item {
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      min-height: 170px;
+    }
+
+    .option-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+    }
+
+    footer {
+      padding: 22px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .content-grid,
+      .section-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .option-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .nav {
+        justify-content: center;
+      }
+
+      .stats-grid,
+      .assets-grid,
+      .option-list,
+      .stats-list,
+      .info-list {
+        grid-template-columns: 1fr;
+      }
+
+      .page-shell {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .hero,
+      .panel {
+        padding: 18px;
+      }
+
+      .quick-search {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .person {
+        width: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">GEN APP</div>
+        <span id="admin">Généalogie Family</span>
+      </div>
+
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="" id="nblig"></a>
+        <a href="">Graphique</a>
+        <a href="#arbre" id="ind">Individus</a>
+        <a href="#sources">Sources</a>
+        <a href="#cartes">Carte</a>
+        <a href="#medias">Médias</a>
+        <a href="#partage">Partage</a>
+         <select name="select" id="select" style="font-size: 1em; padding: 8px 12px; border-radius: 10px; border: none; background: rgba(255,255,255,0.08); color: rgba(7, 236, 240, 0.85);">
+            <option value="" disabled selected>Options générales</option>
+            <option value="ondemande">Demandes en attente</option>
+            <option value="" disabled>Options admin</option>
+            <option value="deces">Mentionner un decès</option>
+            <option value="persinf">Information personnel</option>  
+        </select>
+      </nav>
+
+      <div class="top-actions">
+        <button class="btn btn-secondary" id="deconnexion">Déconnexion</button>
+        <button class="btn btn-primary" id="create-tree">Créer un arbre ou ajouter un individu</button>
+      </div>
+    </div>
+    <span id="msg"></span>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Généalogie • Familles • Histoires</div>
+          <h1 id="debut">Rassemblez votre histoire familiale en un seul arbre.</h1>
+          <p>
+            Suivez les branches de votre famille, ajoutez des sources fiables,
+            localisez les événements et rassemblez les photos, documents et souvenirs
+            qui font votre héritage.
+          </p>
+        <div id="body" style="display : flex;flex-wrap : wrap;gap : 10px">
+        </div>
+          <div class="quick-search" id="search-box" aria-label="Recherche rapide" style="display : none">
+            <input type="text" id="input-search" placeholder="Rechercher quelqu'un" aria-label="Recherche" />
+            <button class="btn btn-primary" id="search-btn">Rechercher</button>
+            <div id="search-results"></div>
+          </div>
+        </div>
+        <div class="hero-card" aria-label="Présentation de l’arbre familial">
+          <div class="mini-legend">
+            <div>
+              <span id="ancetre"></span>
+              <span id="nb_gen"></span>
+            </div>
+
+            <div class="family-ring">
+              <div class="ring">
+                <div class="ring-center" id="persNumber">x</div>
+              </div>
+            </div>
+
+            <div>
+              <strong id="persNumber2">x individus</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+<div id="userinfos" style="display : none">
+    <section class="content-grid" id="arbre">
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title" id="child_of">Enfants</h2>
+          <span class="badge">Ligne principale</span>
+        </div>
+
+        <div class="tree-wrap">
+          <div class="tree" id="tree">
+            
+          </div>
+        </div>
+      </article>
+
+      <aside class="panel" id="individus" style="display : none">
+        <div class="panel-head">
+          <h2 class="panel-title">Profil détaillé</h2>
+          <span class="badge">Vérifié</span>
+        </div>
+
+        <div class="profile-summary">
+          <div class="profile-header">
+            <div class="profile-avatar" id="davatar"></div>
+            <div>
+              <h3 id="dnom"></h3>
+              <div class="profile-meta">
+                <span id="dmeta-date"></span>
+                <span>•</span>
+                <span id="dmeta-lieu"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-list">
+            <div class="info-item">
+              <span>Naissance</span>
+              <strong id="dinfo-date"></strong>
+            </div>
+            <div class="info-item">
+              <span>Décès</span>
+              <strong id="ddeces"></strong>
+            </div>
+            <div class="info-item">
+              <span>Profession</span>
+              <strong id="dprofession"></strong>
+            </div>
+            <div class="info-item">
+              <span id="cleconj">Conjoint(e)</span>
+              <strong id="conjoint"></strong>
+            </div>
+            <div class="info-item">
+              <span>Parents</span>
+              <strong id="parents"></strong>
+            </div>
+            <div class="info-item">
+              <span>Lieu</span>
+              <strong id="dinfo-lieu"></strong>
+            </div>
+          </div>
+
+          <div class="bio" id="dbio">
+           </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section-grid" id="sources">
+      <article class="panel" id="artsp">
+        <div class="panel-head">
+          <h2 class="panel-title" id="source_preuve">Sources et preuves</h2>
+          <button class="btn btn-primary" id="addsource">Ajouter une source & preuve</button>
+          <span class="badge">8 documents</span>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Chronologie familiale</h2>
+          <span class="badge">1892 - 2024</span>
+        </div>
+
+        <div class="timeline-list">
+          <div class="timeline-item">
+            <div class="timeline-dot">1</div>
+            <div>
+              <h4>1892</h4>
+              <p>Naissance d’Armand Leroy à Saint-Étienne.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot">2</div>
+            <div>
+              <h4>1918</h4>
+              <p>Première union de Claire Martin après son installation à Lyon.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot">3</div>
+            <div>
+              <h4>1951</h4>
+              <p>Naissance de Lucas Martin, première génération de la branche Parisienne.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot">4</div>
+            <div>
+              <h4>2024</h4>
+              <p>Décès de Lucas Martin, archivage complet de la fiche familiale.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section-grid" id="cartes">
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Carte des lieux</h2>
+          <span class="badge">Migrations</span>
+        </div>
+
+        <div class="map-box" aria-label="Carte de géolocalisation familiale">
+          <div class="location-pin pin-1"></div>
+          <div class="location-pin pin-2"></div>
+          <div class="location-pin pin-3"></div>
+        </div>
+      </article>
+
+      <article class="panel" id="medias">
+        <div class="panel-head">
+          <h2 class="panel-title">Galerie multimédia</h2>
+          <span class="badge">127 fichiers</span>
+        </div>
+
+        <div class="assets-grid">
+          <div class="asset">
+            <div class="asset-thumb"></div>
+            <div class="asset-body">
+              <strong>Album 1930</strong>
+              <span>15 photos</span>
+            </div>
+          </div>
+
+          <div class="asset">
+            <div class="asset-thumb"></div>
+            <div class="asset-body">
+              <strong>Certificats</strong>
+              <span>9 documents</span>
+            </div>
+          </div>
+
+          <div class="asset">
+            <div class="asset-thumb"></div>
+            <div class="asset-body">
+              <strong>Témoignages</strong>
+              <span>6 audio</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section-grid" id="partage">
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Collaboration familiale</h2>
+          <span class="badge">12 membres</span>
+        </div>
+
+        <div class="team-list">
+          <div class="team-item">
+            <div class="team-photo">CL</div>
+            <div>
+              <h4>Claire Leroy</h4>
+              <p>Responsable des sources et vérification des actes.</p>
+            </div>
+          </div>
+
+          <div class="team-item">
+            <div class="team-photo">MP</div>
+            <div>
+              <h4>Marc Petit</h4>
+              <p>Chargé des photos et de la numérisation des archives.</p>
+            </div>
+          </div>
+
+          <div class="team-item">
+            <div class="team-photo">AM</div>
+            <div>
+              <h4>Anne Martin</h4>
+              <p>Validation des liens de parenté et des événements.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Analyse et statistiques</h2>
+          <span class="badge">En temps réel</span>
+        </div>
+
+        <div class="stats-list">
+          <div class="mini-stat">
+            <span>Liens confirmés</span>
+            <strong>89%</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Ancêtres connus</span>
+            <strong>376</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Événements</span>
+            <strong>542</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Doublons détectés</span>
+            <strong>07</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel management-panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Gestion des données</h2>
+        <span class="badge">Import / export</span>
+      </div>
+
+      <div class="option-list">
+        <div class="option-item">
+          <div class="option-icon">G</div>
+          <h4>Importer GEDCOM</h4>
+          <p>Ajoutez un arbre complet depuis un fichier standard de généalogie.</p>
+        </div>
+
+        <div class="option-item">
+          <div class="option-icon">P</div>
+          <h4>Exporter PDF</h4>
+          <p>Générez un livret familial prêt à imprimer ou à partager.</p>
+        </div>
+
+        <div class="option-item">
+          <div class="option-icon">D</div>
+          <h4>Historique</h4>
+          <p>Suivez les dernières modifications et restaurer une version antérieure.</p>
+        </div>
+
+        <div class="option-item">
+          <div class="option-icon">S</div>
+          <h4>Sécurité</h4>
+          <p>Contrôle d’accès, sauvegardes automatiques et protection des données.</p>
+        </div>
+      </div>
+    </section>
+</div>
+    <footer>
+      Héritage Family — toute l’histoire de votre famille, en un seul lieu.
+    </footer>
+  </main>
+
+  <script type="text/javascript">
+        const curl = window.location.href;
+        const url = new URL(curl);
+        const ps = new URLSearchParams(url.search);
+        const interface = document.getElementById("body");
+        const msg = document.getElementById("msg");
+
+        document.getElementById('admin').innerText = "Admin "+sessionStorage.getItem("admin");
+        document.getElementById("deconnexion").onclick = async() => {
+          const req = await fetch(`/logout`);
+          if(!req.ok){
+            alert("echec de deconnexion .");
+            return;
+          }
+          sessionStorage.removeItem("admin");
+          const rep = await req.json();
+          window.location.href = rep.connexion;
+        }
+        const selection = document.getElementById("select");
+        descs();
+
+        document.getElementById("create-tree").onclick = () => {
+            window.location.href = "/secure/createolder.html";
+        }
+        document.getElementById("search-btn").onclick = () => {
+            const searchInput = document.getElementById("input-search").value;
+            if(searchInput.trim() !== ""){
+                alert(searchInput);
+            }
+        }
+        selection.onchange = async(event) => {
+            interface.innerText = null;
+            msg.innerText = selection.selectedOptions[0].textContent;
+            const option = event.target.value;
+            try{
+            if(option == "ondemande"){
+            const r = await fetch(`/selected?name=${option}&mail=${sessionStorage.getItem("admin")}`,{
+                method : "POST"
+            });
+            // attentes
+            const json = await r.json();
+             if(json.length > 0){
+            msg.innerText = json.length+" personne(s) en attente d'approbation !!"
+            for(const d of json){
+                const zone = document.createElement("div");
+                zone.setAttribute("style","margin:2rem;width : fit-content;background:linear-gradient(to right,#EEEEEE,#CCCCCC);border-radius:10px;padding:1.5em;");
+                for(const [c,v] of Object.entries(d)){
+                    if((c != "id") && (c != "adminmail") && (c != "usertype") && (c != "pass") && c != "lignee"){
+                    const text = document.createElement("div");
+                    text.style.fontSize = "1.8em";
+                    text.style.padding = "0.2em"
+                    if((c == "date") || (c == "at")){
+                        text.innerText = c+" : "+await datedecrypt(v);
+                    }
+                    else{
+                    text.innerText = c +" : "+v;
+                    }
+                    zone.appendChild(text);
+                    }
+                }
+                interface.appendChild(zone);
+                const btn = document.createElement("button");
+                btn.innerText = "Approuver la demande";
+                btn.setAttribute("style","padding:0.7em;border-radius:5px;color : white;margin: 1em;background:green;cursor : pointer");
+                btn.onclick = async () => {
+                    const dnees = await approuvation(d.nom);
+                    d.lignee = dnees.lignee;
+                    d.typ = dnees.typ;
+                    d.date = d.date.split("T")[0];
+                    if(d.typ == "ML"){
+                        d.mere = dnees.mere;
+                        d.pere = dnees.pere;
+                    }
+                    else if(d.typ == "FM"){
+                        d.marimail = dnees.marimail;
+                    }
+                    if(confirm(`Vous êtes sur le point d'ajouter ${d.nom} dans la lignee de ${d.lignee}`)){
+                        const r = await fetch(`/adduser?status=add`,{
+                            method : "POST",
+                            headers : {
+                                "Content-Type":"application/json"
+                            },
+                            body : JSON.stringify(d)
+                        });
+                        const rp = await r.json();
+                        alert(rp.message);
+                    }
+                }
+                zone.appendChild(btn);
+
+                const btn2 = document.createElement("button");
+                btn2.innerText = "Désapprouver la demande";
+                btn2.setAttribute("style","padding:0.7em;border-radius:5px;color : white;margin : 1em;background:red;cursor:pointer");
+                btn2.onclick = async () => {
+                    if(confirm(`Vous êtes sur le point d'annuler la demande de ${d.nom} !!!`)){
+                        const r = await fetch(`/adduser?status=noadd`,{
+                            method : "POST",
+                            headers : {
+                                "Content-Type":"application/json"
+                            },
+                            body : JSON.stringify(d)
+                        });
+                        const rp = await r.json();
+                        alert(rp.message);
+                    }
+                }
+                zone.appendChild(btn2);
+            }
+        }
+        }
+        else if(option == "persinf"){
+            const r = await fetch(`/selected?name=${option}&mail=${sessionStorage.getItem("admin")}`,{
+                method : "POST"});
+            // attentes
+            const json = await r.json();
+                const zone = document.createElement("div");
+                zone.setAttribute("style","margin:2rem;border-radius:10px;padding:1em;background : #ccc;width : fit-content");
+                for(const [c,v] of Object.entries(json[0])){
+                    const text = document.createElement("div");
+                    text.style.fontSize = "1.5em";
+                    text.style.padding = "0.2em"
+                    text.innerText = c +" : "+v;
+                    if((c != "id") && (c != "at") && (c != "authorization") && (c != "descend") && (c != "sexe") && (c != "lieu")){
+                    const mod = document.createElement("input");
+                    mod.setAttribute("style","font-size:1.2em;padding:0.1em;");
+                    mod.setAttribute("placeholder","modifier "+c);
+                    zone.appendChild(text);
+                    zone.appendChild(mod);
+                    const modbtn = document.createElement("button");
+                    modbtn.setAttribute("style","font-size:1.2em;padding:0.1em;background:green");
+                    modbtn.innerText = "Modifier";
+                    modbtn.onclick = () => modifiervaleur(c,mod.value);
+                    zone.appendChild(modbtn);
+                    }
+                }
+                interface.appendChild(zone);
+
+                const dec = document.createElement("button");
+                dec.innerText = "Se déconnecter";
+                dec.setAttribute("style","background : red;border-radius : 10px; font-size : 1.3em; padding : 0.5em");
+                dec.onclick = async () => {
+                    const r = await fetch(`/logout?mail=${sessionStorage.getItem("mail")}`);
+                    const rz = await r.json();
+
+                    if(rz.status == "OK"){
+                        sessionStorage.removeItem("mail");
+                        window.location.href = rz.connexion;
+                    }
+                }
+                interface.appendChild(dec);
+        }//   window.location.href = 
+        }
+        catch(e){
+            alert(e);
+        }
+        }
+
+        async function modifiervaleur(cle, val){
+            if(val == null || val.length == 0){
+                alert("la valeur saisie dans le champs "+cle+" est incorrect");
+                return;
+            }
+            const r = await fetch(`/adminupdate?cle=${cle}&val=${val}&mail=${sessionStorage.getItem("admin")}`);
+            const rep = await r.json();
+
+            if(rep.status == "OK"){
+                alert("veuillez réfraîchir la page pour voir les mises à jours");
+            }
+            else{
+                alert("Un problème est survénu !!!, si le problème persiste, veuillez contacter l'administrateur");
+            } 
+        }
+        function datedecrypt(date){
+        return new Promise((res,rej) => {
+            const d0 = date.replace("T"," at ");
+            const d1 = d0.replace("Z","");
+            res(d1);
+        })
+    }
+    async function deletedesc(mail){
+        if(confirm("Etes vous sûr de vouloir supprimer la lignée "+mail)){
+        const r = await fetch(`/api/removedesc?drm=${mail}&admin=${sessionStorage.getItem("admin")}`);
+        const rep = await r.json();
+        alert(rep.message);
+        if(rep.status == "OK"){
+        window.location.reload();
+        }
+        }
+    }
+    function approuvation(uname){
+        interface.innerText = null;
+        return new Promise(async (resolve, reject) => {
+            const zp = document.createElement("div");
+            zp.setAttribute("style","display:flex;justify-content:center");
+            const z = document.createElement("div");
+            z.setAttribute("style","background : #333;padding : 2em;border-radius : 10px;filter : drop-shadow(10,10, 10, black)");
+            const zf = document.createElement("form");
+            zf.setAttribute("style","display : flex;justify-content:center;flex-direction:column");
+            const desnumb = document.createElement("select");
+            desnumb.setAttribute("style","font-size: 1.3em;margin : 1rem");
+
+            const btnsub = document.createElement("option");
+            btnsub.innerText = "Choisissiez la lignée pour "+uname;
+            btnsub.disabled = true;
+            btnsub.selected = true;
+            desnumb.appendChild(btnsub);
+
+            const desnumb0 = document.createElement("select");
+            desnumb0.setAttribute("style","font-size: 1.3em;margin : 1rem;display:none");
+
+            const btnsub0 = document.createElement("option");
+            btnsub0.innerText = "Identifier "+uname+" comme :";
+            btnsub0.disabled = true;
+            btnsub0.selected = true;
+            desnumb0.appendChild(btnsub0);
+
+            const op3 = document.createElement("option");
+            op3.innerText = "Membre d'une lignée";
+            op3.value = "ML";
+            desnumb0.appendChild(op3);
+
+            const op4 = document.createElement("option");
+            op4.innerText = "Femme d'un membre";
+            op4.value = "FM";
+            desnumb0.appendChild(op4);
+
+             const r = await fetch(`/selected?name=mydescs&mail=${sessionStorage.getItem("admin")}`,{
+                method : "POST"});
+            const json = await r.json();
+            if(json.rows != null && json.rows.length > 0){
+            for(const d of json.rows){
+                const op = document.createElement("option");
+                op.value = d.email;
+                op.innerText = d.nom;
+                desnumb.appendChild(op);
+            }
+            }
+
+            interface.appendChild(zp);
+            zp.appendChild(z);
+            z.appendChild(zf)
+            zf.appendChild(desnumb);
+            zf.appendChild(desnumb0);
+
+            desnumb.onchange = (e) => {
+                const lign = e.target.value;
+                desnumb.disabled = true;
+                if(lign.length > 0){
+                    desnumb0.style.display = "block";
+
+                desnumb0.onchange = async (event) => {
+                const v = event.target.value;
+                desnumb0.disabled = true;
+                let json = null;
+                if(v == "ML"){
+                const r = await fetch(`/selected?name=ucs&mail=${sessionStorage.getItem("admin")}&lignee=${lign}&s=M&for=IS NULL`,{
+                method : "POST"});
+                json = await r.json();
+                }
+                else if(v == "FM"){
+                    const r = await fetch(`/selected?name=ucs&mail=${sessionStorage.getItem("admin")}&lignee=${lign}&s=M&for=IS NOT NULL`,{
+                method : "POST"});
+                json = await r.json();
+                }
+            
+            if(json.rows != null && json.rows.length > 0){
+                 const op5 = document.createElement("select");
+                op5.setAttribute("style","font-size: 1.3em;margin : 1rem;");
+                const opdef = document.createElement("option");
+                opdef.innerText = "Choisissez le père/Mari";
+                opdef.disabled = true;
+                opdef.selected = true;
+                op5.appendChild(opdef);
+                for(const d of json.rows){
+                    const opt1 = document.createElement("option");
+                    opt1.value = d.email;
+                    opt1.innerText = d.nom+" "+d.postnom+" "+d.prenom;
+                    op5.appendChild(opt1);
+                }
+                zf.appendChild(op5);
+                
+                op5.onchange = async (e) => {
+                const p = e.target.value;
+                op5.disabled = true;
+                if(v == "ML"){
+                 const r2 = await fetch(`/selected?name=ucs&mail=${sessionStorage.getItem("admin")}&lignee=${lign}&s=F&husband=${p}&type=v`,{
+                method : "POST"});
+                const json2 = await r2.json();
+                const op6 = document.createElement("select");
+                op6.setAttribute("style","font-size: 1.3em;margin : 1rem;");
+                const opdef1 = document.createElement("option");
+                opdef1.innerText = "Choisissez la mère";
+                opdef1.disabled = true;
+                opdef1.selected = true;
+                op6.appendChild(opdef1);
+                for(const d of json2.rows){
+                    const opt1 = document.createElement("option");
+                    opt1.value = d.email;
+                    opt1.innerText = d.nom+" "+d.postnom+" "+d.prenom;
+                    op6.appendChild(opt1);
+                }
+                zf.appendChild(op6);
+                const btns = document.createElement("button");
+                btns.type = "submit";
+                btns.innerText = "Valider"
+                btns.setAttribute("style","color:white;background:green;padding:1.1rem;border-radius : 5px;cursor:pointer;font-size:1.5em");
+                zf.appendChild(btns);
+
+                zf.onsubmit = (event) => {
+                    event.preventDefault();
+                    
+                    const lign = desnumb.value;
+                    const type = desnumb0.value;
+
+                    const pere = op5.value;
+                    const mere = op6.value;
+
+                    const dta = {
+                        lignee : lign,
+                        typ : type,
+                        pere : pere,
+                        mere : mere
+                    }
+                    resolve(dta);
+                    // on continue demain ............
+                }
+            }
+            else if(v == "FM"){
+                const btns = document.createElement("button");
+                btns.type = "submit";
+                btns.innerText = "Valider"
+                btns.setAttribute("style","color:white;background:green;padding:1.1rem;border-radius : 5px;cursor:pointer;font-size:1.5em");
+                zf.appendChild(btns);
+
+                zf.onsubmit = (event) => {
+                    event.preventDefault();
+                    
+                    const lign = desnumb.value;
+                    const type = desnumb0.value;
+
+                    const pere = op5.value;
+                    const dta = {
+                        lignee : lign,
+                        typ : type,
+                        marimail : pere
+                    }
+                    resolve(dta);
+            }
+        }
+            }
+                }
+            }
+                }
+            }
+            
+        })
+    }
+
+    async function descs(){
+        document.getElementById('ancetre').innerText = "Totalité des individues dans l'administration";
+            const r = await fetch(`/selected?name=mydescs&mail=${sessionStorage.getItem("admin")}`,{
+                method : "POST"});
+            const json = await r.json();
+            if(json.rows != null && json.rows.length > 0){
+            document.getElementById("nblig").innerText = "lignée("+json.rows.length+")";
+            for(const d of json.rows){
+                const z = document.createElement("span");
+                z.setAttribute("style","border-radius : 2rem;width : fit-content")
+                interface.appendChild(z);
+                const btn = document.createElement("button");
+                btn.innerText = d.nom;
+                btn.setAttribute("style","cursor : pointer;background : blue;color : white; padding : 1em;font-size : 1.2em;border-radius : 9px; margin : 1.6rem");
+                btn.onclick = () => getpost(d.nom,d.email,d.lignee,sessionStorage.getItem("admin"));
+                z.appendChild(btn);
+               /* const bil = document.createElement("span");
+                bil.innerText = d.bibliographie;
+                z.appendChild(bil);
+                const saut = document.createElement("p");
+                z.appendChild(saut);
+                const btnsup = document.createElement("button");
+                btnsup.innerText = "Supprimer"
+                btnsup.setAttribute("style","cursor : pointer;background : red;color : white; padding : 0.8em;font-size : 1em;border-radius : 9px; margin : 2rem");
+                z.appendChild(btnsup); 
+                btnsup.onclick = () => deletedesc(d.email); */
+            }
+        }
+        else{
+            msg.innerText = "Vous n'avez pas encore de lignée!!";
+        }
+        //get personnes number
+        const pn = await fetch(`/api/getpersnumb?admin=${sessionStorage.getItem("admin")}`);
+        const reppn = await pn.text();
+        document.getElementById("persNumber").innerText = reppn;
+        document.getElementById("persNumber2").innerText = `${reppn} individues !`; 
+    }
+    async function getpost(name,umail,lig,ad){
+       window.location.href = "#input-search";
+       document.getElementById("source_preuve").innerText = `Sources & preuves pour ${name}`
+       document.getElementById("addsource").onclick = async () => {
+          const data = await sourceform(umail,lig,ad);
+          if(data == "ok"){
+            window.location.reload;
+          }
+       }
+           // get source preuve
+    const gsp = await fetch(`/api/gsp?mail=${umail}&lignee=${lig}&admin=${ad}`);
+    if(!gsp.ok){
+      alert("une erreur s'est produite");
+      return;
+    }
+    const data = await gsp.json();
+    if(data.source_preuve){
+    const artsp = document.getElementById("artsp");
+    for(const json of data.source_preuve){
+      const da = document.createElement("div");
+      da.classList.add("source-list");
+
+      const db = document.createElement("div");
+      db.classList.add("source-item");
+
+      const dc = document.createElement("div");
+      dc.classList.add("source-icon");
+
+      const dd = document.createElement("div");
+      const h = document.createElement("h4");
+      h.innerText = json.title;
+
+      const c = document.createElement("p");
+      c.innerText = json.contenu;
+
+      artsp.appendChild(da);
+      da.appendChild(db);
+      db.appendChild(dc);
+      db.appendChild(dd);
+      dd.appendChild(h);
+      dd.appendChild(c);
+
+      dc.innerText = json.title[0].toUpperCase();
+    }
+  }
+
+
+        document.getElementById("search-btn").onclick = () => {
+            const searchInput = document.getElementById("input-search").value;
+            if(searchInput.trim() !== ""){
+                alert(searchInput);
+            }
+        }
+        document.getElementById("input-search").oninput = async () => {
+            const searchInput = document.getElementById("input-search").value;
+            if(searchInput.trim() !== ""){
+                if(searchInput.length > 2){
+                    const req = await fetch(`/searchuser?lignee=${lig}&admin=${sessionStorage.getItem("admin")}`,{
+                        method : "POST",
+                        headers : {
+                            "Content-Type":"application/json"
+                        },
+                        body : JSON.stringify({message : searchInput})
+                    });
+                    if(req.ok){
+                        document.getElementById("search-results").innerText = null;
+                        const res = await req.json();
+                        if(res.message.length > 0){
+                        for(const d of res.message){
+                            const op = document.createElement("div");
+                            op.setAttribute("style","font-size : 1.3em;margin : 1rem; padding : 0.5em;border-radius : 5px;background : #ccc;cursor : pointer;filter : drop-shadow(10px 10px 10px black)");
+                            op.value = d.email;
+                            op.innerText = d.nom+" "+d.postnom+" "+d.prenom;
+                           document.getElementById("search-results").appendChild(op);
+                           op.onclick = () => {
+                            //alert(`${d.nom}, ${d.email}, ${d.lignee}, ${d.adminmail}`);
+                            getpost(d.nom,d.email,d.lignee,d.adminmail);
+                           }
+                    }   
+                }
+                else{
+                    alert(JSON.stringify(res.message));
+                    const op = document.createElement("div");
+                            op.setAttribute("style","font-size : 1.3em;margin : 1rem; padding : 0.5em;border-radius : 5px;background : #ccc;cursor : pointer;filter : drop-shadow(7px,7px,7px,black)");
+                            op.innerText = "Aucun résultat trouvé";
+                           document.getElementById("search-results").appendChild(op);
+                }
+                }
+                }
+            }
+        }
+        document.getElementById("search-box").style.display = "block";
+        document.getElementById("userinfos").style.display = "block";
+        const getnfl = await fetch(`/api/getfl?lignee=${lig}`);
+        const rep = await getnfl.text();
+        document.getElementById('ind').innerText = `Individues(${rep}) `
+        document.getElementById("persNumber").innerText = `${rep} individues`;
+        document.getElementById("persNumber2").innerText = `${rep} individues`;
+
+        document.getElementById("ancetre").innerText = `Famille ${name}`;
+        document.getElementById("nb_gen").innerText = `X génération`;
+
+        const r = await fetch(`/getdescfor?um=${umail}&lignee=${lig}&admin=${ad}&id=descfor`);
+        const rq = await r.json();
+        const parenttree = document.getElementById("tree");
+        parenttree.innerText = null;
+        if(rq.length > 0){
+        document.getElementById("child_of").innerText = `${name} possède ${rq.length} enfant(s)`;
+        for(const c of rq){
+        const div = document.createElement("div");
+        div.classList.add("gen");
+        parenttree.appendChild(div);
+        const div2 = document.createElement("div");
+        div2.classList.add("person");
+        div.appendChild(div2);
+        const div3 = document.createElement("div");
+        div3.classList.add("avatar");
+        div3.style.cursor = "pointer";
+        div3.innerText = c.nom[0].toUpperCase();
+        div2.appendChild(div3);
+        const div4 = document.createElement("h4");
+        div4.innerText = `${c.nom} ${c.postnom} ${c.prenom}`
+        div2.appendChild(div4);
+        const div5 = document.createElement("small");
+        const cou = c.date.split("T");
+        div5.innerText = cou[0];
+        div2.appendChild(div5);
+        const div6 = document.createElement("span");
+        div6.classList.add("tag");
+        div6.style.cursor = "pointer";
+        div6.innerText = "En savoir plus";
+        div2.appendChild(div6);
+
+        //
+        const mr = await fetch(`/getdescfor?um=${c.email}&lignee=${c.lignee}&admin=${c.adminmail}&id=married`);
+        const mrr = await mr.json();
+        if(mrr.length > 0){
+            for(const w of mrr){
+            const e = document.createElement("div");
+            e.classList.add("tag")
+            e.innerText = "Mari de : "+w.prenom;
+            div2.appendChild(e);
+            }
+        }
+        else{
+            const e = document.createElement("div");
+            e.classList.add("tag")
+            e.innerText = "Non marié";
+            div2.appendChild(e);
+        }
+
+        div3.onclick = () => getpost(c.nom,c.email,c.lignee,c.adminmail);
+        div6.onclick = () => more(c,mrr,lig);
+        }
+    }
+}
+function datedecrypt(date){
+        return new Promise((res,rej) => {
+            const d0 = date.replace("T"," at ");
+            const d1 = d0.replace("Z","");
+            res(d1);
+        })
+}
+async function more(p,femme,salignee){
+    try{
+    document.getElementById("individus").style.display = "block";
+    const safeLieu = p.lieu || "Lieu inconnu";
+    const safeDate = p.date ? `né en ${await datedecrypt(p.date)}` : "Date inconnue";
+
+    document.getElementById("dmeta-lieu").innerText = safeLieu;
+    document.getElementById("dinfo-lieu").innerText = safeLieu;
+    document.getElementById("davatar").innerText = p.nom[0].toUpperCase()+""+p.postnom[0].toUpperCase();
+    document.getElementById("dnom").innerText = `${p.nom} ${p.postnom} ${p.prenom}`;
+    document.getElementById("dmeta-date").innerText = safeDate;
+    document.getElementById("dinfo-date").innerText = safeDate;
+    document.getElementById("dprofession").innerText = p.profession;
+
+    const getparents = await fetch(`/api/getparents?mail=${p.email}&lignee=${salignee}&admin=${sessionStorage.getItem("admin")}`);
+    /*if(!getparents.ok){
+    return;
+    } */
+    const rep = await getparents.json();
+    const papa = rep.mari;
+    const maman = rep.femme;
+    const deces = rep.deces;
+    const dz =  document.getElementById("ddeces");
+    if(deces == 1){
+      dz.style.color = "red";
+      const ddata = JSON.parse(p.decesdata);
+     dz.innerText = `Décedé le ${ddata.date} à ${ddata.lieu}, cause : ${ddata.cause}`;
+    }
+    else{
+       dz.innerText = "Mentionner le décès";
+        dz.style.cursor = "pointer"
+        dz.onclick = async () => {
+          if(confirm(`vous êtes sur le point de mentionner ${p.nom} comme mort(e)`)){
+           const decesdata = await decesform(p);
+            const dierequest = await fetch(`/api/die?&user=${JSON.stringify(p)}`,{
+              method : "POST",
+              headers : { "Content-Type":"application/json"},
+              body : JSON.stringify(decesdata)
+            })
+            if(!dierequest.created){
+              alert("une erreur est survenue !!");
+              return;
+            }
+            interface.innerText = null;
+            window.location.href = "#input-search";
+          }
+        }
+    }
+
+    document.getElementById("parents").innerText = `${papa[0].prenom.toUpperCase()} et ${maman[0].prenom.toUpperCase()}`
+
+    if(femme.length > 0){
+    document.getElementById('cleconj').innerText = femme.length+" CONJOINT(E)"
+    const dizfemme = document.getElementById("conjoint");
+    dizfemme.innerText = null;
+    for(const f of femme){
+      const span = document.createElement("span");
+      span.innerText = f.prenom;
+      dizfemme.appendChild(span);
+    }
+    }
+    else{
+      document.getElementById('cleconj').innerText = "0 CONJOINT(E)";
+    }
+    document.getElementById("dbio").innerText = p.bibliographie;
+    }
+    catch(e){
+        alert(e);
+    }
+}
+
+async function sourceform(umail,lig,ad){
+    window.location.href = `#debut`;
+        interface.innerText = null;
+        return new Promise((resolve, reject) => {
+          try{
+            /////
+const zp = document.createElement("div");
+            zp.setAttribute("style","display:flex;justify-content:center");
+            const z = document.createElement("div");
+            z.setAttribute("style","background : #333;padding : 2em;border-radius : 10px;filter : drop-shadow(10px 10px 10px black)");
+            const zf = document.createElement("form");
+            zf.setAttribute("style","display : flex;justify-content:center;flex-direction:column");
+
+            const i = document.createElement("input");
+            i.required  = true;
+            i.setAttribute("style","font-size : 1rem;type:date;margin : 0.7rem");
+            i.type = "text";
+            i.setAttribute("placeholder","Titre ....")
+            zf.appendChild(i);
+            
+          const i3 = document.createElement("textarea");
+            i3.setAttribute("style","font-size : 1rem;type:text;cols : 15;rows : 6;margin : 0.7;font-family : Times New Roman");
+            i3.setAttribute("placeholder","Contenus textuel")
+            zf.appendChild(i3);
+            const i1 = document.createElement("input");
+            i1.setAttribute("style","font-size : 1rem;margin : 0.7rem");
+            i1.type = "file";
+            i1.setAttribute("placeholder","Choisissez un document ou image de preuve")
+            zf.appendChild(i1);
+
+              const btn = document.createElement("button");
+                btn.innerText = "Valider";
+                btn.type = "submit";
+                btn.setAttribute("style","cursor : pointer;background : blue;color : white; padding : 0.4em;font-size : 1.2em;border-radius : 9px; margin : 1rem");
+                zf.appendChild(btn);
+          
+          //  z.appendChild(zf);
+          interface.appendChild(zp);
+          zp.appendChild(z);
+          z.appendChild(zf);
+
+          zf.onsubmit = async (e) => {
+            e.preventDefault();
+            const titre = i.value;
+            const contenu = i3.value;
+            const file = i1.files[0];
+            
+            const formdata = new FormData();
+            formdata.append("file",file);
+            formdata.append("title",titre);
+            formdata.append("contenu",contenu);
+
+            const rep = await fetch(`/api/uploadfile?mail=${umail}&lignee=${lig}&admin=${ad}`,{
+                method : "POST",
+                body : formdata
+            })
+            if(!rep.ok){
+              alert(
+                JSON.stringify(await rep.text())
+              )
+              return;
+            }
+            const result = await rep.json();
+            resolve(result.status);
+          }
+            //////
+          }
+catch(e){
+  alert(e);
+}
+        });
+    }
+  async function decesform(uname){
+    window.location.href = `#debut`;
+        interface.innerText = null;
+        return new Promise((resolve, reject) => {
+          try{
+            const zp = document.createElement("div");
+            zp.setAttribute("style","display:flex;justify-content:center");
+            const z = document.createElement("div");
+            z.setAttribute("style","background : #333;padding : 2em;border-radius : 10px;filter : drop-shadow(10px 10px 10px black)");
+            const zf = document.createElement("form");
+            zf.setAttribute("style","display : flex;justify-content:center;flex-direction:column");
+
+            const i = document.createElement("input");
+            i.required  = true;
+            i.setAttribute("style","font-size : 1rem;type:date;margin : 0.7rem");
+            i.type = "date";
+            i.setAttribute("placeholder","Date du décès")
+            zf.appendChild(i);
+            
+            const i1 = document.createElement("input");
+            i1.required = true;
+            i1.setAttribute("style","font-size : 1rem;margin : 0.7rem");
+            i1.type = "time";
+            i1.setAttribute("placeholder","Heure du décès")
+            zf.appendChild(i1);
+            const i2 = document.createElement("input");
+            i2.required = true;
+            i2.setAttribute("style","font-size : 1rem;type:text;margin : 0.7rem");
+            i2.setAttribute("placeholder","Lieu du décès")
+            zf.appendChild(i2);
+          const i3 = document.createElement("textarea");
+          i3.required = true;
+            i3.setAttribute("style","font-size : 1rem;type:text;cols : 15;rows : 6;margin : 0.7;font-family : Times New Roman");
+            i3.setAttribute("placeholder","Cause du décès")
+            zf.appendChild(i3);
+              const btn = document.createElement("button");
+                btn.innerText = "Mentionner";
+                btn.type = "submit";
+                btn.setAttribute("style","cursor : pointer;background : blue;color : white; padding : 0.4em;font-size : 1.2em;border-radius : 9px; margin : 1rem");
+                //btn.onclick = () => getpost(d.nom,d.email,d.lignee,sessionStorage.getItem("admin"));
+                zf.appendChild(btn);
+          
+          //  z.appendChild(zf);
+          interface.appendChild(zp);
+          zp.appendChild(z);
+          z.appendChild(zf);
+          zf.onsubmit = (e) => {
+            e.preventDefault();
+            const dateval = i.value;
+            const heureval = i1.value;
+            const lieuval = i2.value;
+            const causeval = i3.value;
+
+            const data = {
+              date : dateval,
+              heure : heureval,
+              lieu : lieuval,
+              cause : causeval
+            }
+            resolve(data);
+
+          }
+          }
+          catch(e){
+            alert(e);
+          }
+        })
+      }
+    </script>
+</body>
+</html>

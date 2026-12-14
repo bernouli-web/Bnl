@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>posterite</title>
+</head>
+<body style="background : rgb(223, 218, 230);">
+    <div style="padding : 2rem;background-color: blue;">
+    <h1 id="posteritename" style="text-align: center;color : white;">Descendance</h1>
+    </div> 
+    <div id="desinfos" style="width: fit-content;"></div>
+</body>
+
+<script>
+    const curl = window.location.href;
+    const url = new URL(curl);
+    const p = new URLSearchParams(url.search);
+
+    const um = p.get("um");
+    const lignee = p.get("lign");
+    const admin = p.get("admail");
+    
+    const h1 = document.getElementById("posteritename");
+    const desinfo = document.getElementById("desinfos");
+
+    if(um.length > 0 && lignee.length > 0 && admin.length > 0 && admin == sessionStorage.getItem("admin")){ 
+    h1.innerText = "Descendance de la lignée "+um;
+    getpost(um,lignee,admin);
+    }
+    else{
+        h1.innerText = "Cette page ne peut pas être accéder !!!"
+    }
+
+    async function getpost(umail,lig,ad){
+        desinfo.innerText = null;
+        const r = await fetch(`/getdescfor?um=${umail}&lignee=${lig}&admin=${ad}&id=descfor`);
+        const rq = await r.json();
+        h1.innerText = `${rq.length} enfant(s) pour ${umail}`;
+        if(rq.length > 0){
+        for(const c of rq){
+        const div = document.createElement("div");
+        div.setAttribute("style","border : 2px solid black;cursor : pointer;border-radius : 16px;margin : 3rem;padding:3rem;background : rgb(70,0,150);filter:drop-shadow(10 10 10 black)");
+        desinfo.appendChild(div);
+        for(const [cle,val] of Object.entries(c)){
+            if(cle != "id" && cle != "telephone" && cle != "pass" && cle != "whatsapp" && cle != "attached" && cle != "usertype" && cle != "adminmail" && cle != "lignee"){
+            const line = document.createElement("div");
+            line.style.color = "white";
+            line.style.fontSize = "1.5em";
+            line.style.margin = "0.5rem";
+            if(cle == "date" || cle == "at"){
+            line.innerText = `${cle} : ${await datedecrypt(val)}`;
+            }
+            else{
+            line.innerText = `${cle} : ${val}`;
+            }
+            div.appendChild(line);
+            }
+        }
+        //
+        const mr = await fetch(`/getdescfor?um=${c.email}&lignee=${c.lignee}&admin=${c.adminmail}&id=married`);
+        const mrr = await mr.json();
+        if(mrr.length > 0){
+            for(const w of mrr){
+            const e = document.createElement("div");
+            e.setAttribute("style","background: green;color:white;font-size : 1.7em;margin : 0.5em;");
+            e.innerText = "Mari de : "+w.prenom;
+            div.appendChild(e);
+            }
+        }
+        else{
+            const e = document.createElement("div");
+            e.setAttribute("style","background : red;color : white;font-size : 1.7em;margin : 0.5em;");
+            e.innerText = "Non marié";
+            div.appendChild(e);
+        }
+
+        div.onclick = () => getpost(c.email,c.lignee,c.adminmail);
+        }
+    }
+}
+function datedecrypt(date){
+        return new Promise((res,rej) => {
+            const d0 = date.replace("T"," at ");
+            const d1 = d0.replace("Z","");
+            res(d1);
+        })
+}
+</script>
+</html>
